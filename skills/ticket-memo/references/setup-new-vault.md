@@ -50,8 +50,8 @@ Ask everything in **one message** with proposed defaults, so the user can answer
    open). For a subfolder of an existing vault, do not create `.obsidian/`.
 6. Create the skeleton — only what is missing, never overwrite existing notes:
    `index.md` and `glossary/glossary.md` from `assets/index-template.md`,
-   `<tasksDir>/`, `topics/`, `standards/`, `context/`, `guides/`. Entity kind folders and
-   `<tasksDir>/general/` are
+   `<tasksDir>/`, `topics/`, `standards/`, `context/`, `guides/`. Entity kind folders,
+   `workflows/` (with `workflows.md`) and `<tasksDir>/general/` are
    created when their first note is.
 7. Write the config file from `assets/config-template.json` (UTF-8, no BOM,
    2-space indent) and show it to the user. Write `.ticket-memo.json` into

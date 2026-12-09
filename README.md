@@ -10,6 +10,8 @@ Cursor, Gemini CLI, …) keep a Markdown knowledge base — ideally an Obsidian 
 - **entities** — the concrete things of the project: hosts, apps, services, components, repos,
   people/roles, accounts and keys (metadata only), with typed relations ("runs on", "depends on");
 - **a glossary** — the project's terms, abbreviations and codenames with what they mean *here*;
+- **workflows** — how and where recurring work is done: "make code changes in the main checkout, not a
+  worktree", "the user pushes, the agent never does", "how we release";
 - **topics** — hub notes that tie tasks, entities, terms and guides together into a navigable graph.
 
 Agent sessions are forgotten; the vault is not. A week later — in a new session, with another agent or
@@ -52,10 +54,10 @@ The skill gives the agent a fixed routine:
 | 0. Setup | No config in the project yet | Asks where to keep the docs and in which language, creates the config and the vault skeleton, offers to seed topics/terms from your README |
 | 1. New task | "new task: tailscale-ssh", "start working on PROJ-123" | Creates `<slug> plan` (small or full), reads the related topics, entities and terms first |
 | 2. Keep current | After **every** completed action (automatic) | Updates the plan, appends a dated history entry listing every change **with its rollback**, updates the affected entities |
-| 3. Remember | "remember this", "from now on we…", a decision is made | Updates what holds now (plan's decisions in force, a `standards/` note, an entity or term) and records why in history |
+| 3. Remember | "remember this", "from now on we…", a decision is made | Updates what holds now (plan's decisions in force, a `standards/` or `workflows/` note, an entity or term) and records why in history |
 | 4. Describe | "explain how X is set up", "write up …" | Answers in chat and saves the explanation as a standalone note or guide |
 | 5. Status | "what's the status of …", "what's open in networking" | Regenerates short reports per task or per topic |
-| 6. Lookup | "what does SLO mean here", "what depends on postgres", "what is installed" | Answers from glossary, entities and their relations; verifies live systems read-only |
+| 6. Lookup | "what does SLO mean here", "what depends on postgres", "what is installed" | Answers from glossary, workflows, entities and their relations; verifies live systems read-only |
 | 7. Resume | "back to docker-setup", "back to the backups topic" | Read-only "where you left off" summary |
 | 8. Grow the graph | A term is defined, an entity gets facts, a theme emerges (automatic) | Creates/extends term, entity and topic notes and links them |
 | 9. Upkeep | "check the vault", "clean up links" | Reports broken links, orphans, duplicates, stale plans, sync conflicts; fixes after approval |
@@ -95,6 +97,7 @@ use one, the slug can be the ticket key (`proj-123`) and the plan links to the t
     access/      access ssh-keys.md             (metadata only, never values)
   glossary/                         glossary.md + one note per term: cold path.md, SLO.md, …
   standards/                        rules and final standards in force: standard service-naming.md, …
+  workflows/                        workflows.md + how-and-where scenarios: workflow local-changes.md, …
   guides/<topic>/                   longer write-ups not tied to one task
 ```
 
@@ -146,7 +149,7 @@ The vault keeps **what holds now** apart from **how it came to be**:
 
 | Layer | Notes | Rule |
 |---|---|---|
-| **Current context** | task plans (state + *Decisions in force*), entities, terms, topics, `standards/` | Always rewritten to be accurate. No chronology — a reader sees the state, the decisions in force and the final rules, nothing superseded. |
+| **Current context** | task plans (state + *Decisions in force*), entities, terms, topics, `standards/`, `workflows/` | Always rewritten to be accurate. No chronology — a reader sees the state, the decisions in force and the final rules, nothing superseded. |
 | **History** | `<slug> history` per task, `general/general history` for decisions outside any task | Append-only, newest first, dated: work done, decision records (options considered, why), every change outside the vault with its rollback. Never edited — corrections and superseding decisions are new entries. |
 
 When a decision is made, the agent writes the **outcome** to the current layer (replacing the old line or
@@ -158,6 +161,14 @@ undo". A rule never lives only in history.
 `standard backup-policy`): the rule, its scope, a short why, how to follow it, exceptions, and a link to
 the decision that set it. The agent follows active standards in its work and points out requests that
 break one.
+
+`workflows/` holds scenarios for recurring work (`workflow local-changes`, `workflow release-backend`):
+when the workflow applies, where the work happens (folders, repos, environments), the steps, the checks
+that say it is done, the mistakes to avoid, and the standards it follows. `workflows/workflows.md` lists
+them with a one-line trigger each, the way `glossary.md` lists terms. Before work a workflow covers, the
+agent reads it and follows it; an explicit request from the user in the conversation still wins. A
+standard is one rule ("services are named `svc-<area>`"); a workflow is the way to do one thing, step by
+step. Details: `references/workflows.md`.
 
 The `history` setting decides how much history is kept:
 
@@ -538,6 +549,7 @@ Just talk to the agent; the skill triggers on phrases like these:
 | "By *cold path* we mean the nightly batch export" | `glossary/cold path.md` created and listed in the glossary |
 | "Remember: we keep port 8080 closed on the LAN" | decision in force in the plan / entity, reasoning in history |
 | "From now on all services are named `svc-<area>`" | `standards/standard service-naming.md` (active), decision record in history |
+| "Always make changes in the main checkout, not in a worktree, unless I ask" | `workflows/workflow local-changes.md`, listed in `workflows/workflows.md` |
 | "Why did we drop Traefik?" | answer from the decision record in history |
 | "What does SLO mean in this project?" | answer from the glossary note |
 | "What depends on postgres?" | answer from entity relations, verified against the live system |
