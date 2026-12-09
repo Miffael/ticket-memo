@@ -1,6 +1,6 @@
 ---
 name: ticket-memo
-description: Keeps a project's long-term memory in a linked Markdown/Obsidian vault (configured per project in ticket-memo.config.json) — tasks of any size (tracker tickets, project work, small to-dos) with a current-state plan and decisions in force, kept apart from an optional history of decisions and changes with rollbacks; project standards; entities with relations; a glossary of project terms; topic hubs. Use it when the user starts or resumes a task, finishes a step or changes anything on a machine or external system, makes a decision or sets a rule, mentions or defines a project term or entity, asks to remember, explain or write something up, asks for status, what something means, why something was done, what is installed or who has access, or wants to set up, connect or reconfigure the project's vault. Triggers: "new task", "back to", "remember this", "from now on", "what does X mean", "why did we", "status of", "write up", "set up ticket-memo", "use my existing vault".
+description: Keeps a project's long-term memory in a linked Markdown/Obsidian vault (configured per project in ticket-memo.config.json) — tasks of any size (tracker tickets, project work, small to-dos) with a current-state plan and decisions in force, kept apart from an optional history of decisions and changes with rollbacks; project standards; workflows (how and where recurring work is done); entities with relations; a glossary of project terms; topic hubs. Use it when the user starts or resumes a task, finishes a step or changes anything on a machine or external system, makes a decision or sets a rule, mentions or defines a project term or entity, asks to remember, explain or write something up, asks for status, what something means, why something was done, how or where something is done, what is installed or who has access, or wants to set up, connect or reconfigure the project's vault. Triggers: "new task", "back to", "remember this", "from now on", "what does X mean", "why did we", "status of", "write up", "set up ticket-memo", "use my existing vault".
 ---
 
 # Ticket Memo — project memory as a knowledge graph
@@ -20,9 +20,8 @@ tracked in Jira, a research topic, a house move. The vault has two layers:
   **terms** (the project's vocabulary), **topics** (themes that group the rest),
   and **guides** (longer write-ups).
 
-Tasks are named by a short kebab-case slug (`docker-setup`, `tailscale-ssh`). If
-the work comes from a tracker, the slug may be the ticket key (`proj-123`, or
-`proj-123-short-title`) and the frontmatter carries `ticket:` and `url:`.
+Tasks are named by a short kebab-case slug (`docker-setup`) or, for tracker work,
+the ticket key (`proj-123`), with `ticket:` and `url:` in the frontmatter.
 
 ## Configuration — read it first
 
@@ -39,6 +38,7 @@ found wins); keys in a `ticket-memo.config.local.json` next to it override it.
 | The user wants to change a setting (location, language, update behaviour, sharing), or a config value is unclear | `references/configuration.md` |
 | "check the vault", "clean up links", migrating an older layout | `references/vault-upkeep.md` |
 | Writing a history entry (after an action, a decision or a change with rollback), superseding a decision, or a question that reaches back in time | `references/history.md` |
+| "How do we…", "always do X like this", a correction of how work was done, or work a workflow may cover (changes, releases, deploys, reviews) | `references/workflows.md` |
 
 What daily work needs from the config:
 
@@ -91,6 +91,7 @@ Chat answers follow the conversation language, not the config.
   <tasksDir>/general/
     general history.md             history of decisions not tied to a task (history)
   standards/                       rules, conventions, final standards in force: standard <name>.md
+  workflows/                       how-and-where scenarios: workflow <name>.md + workflows.md (index)
   topics/                          hub notes: topic <name>.md
   context/<kind>/                  entity notes: <kind> <name>.md
   glossary/                        term notes + glossary.md (the term index)
@@ -118,7 +119,7 @@ Every note has YAML frontmatter. Common keys:
 
 ```yaml
 ---
-type: plan | history | report | standard | write-up | entity | term | topic | guide | index
+type: plan | history | report | standard | workflow | write-up | entity | term | topic | guide | index
 updated: YYYY-MM-DD
 topics: ["[[topic networking]]"]     # hubs this note belongs to (all but index)
 aliases: [k8s]                       # other names this note is linked by
@@ -135,13 +136,14 @@ Type-specific keys:
   optional `ticket: PROJ-123`, `url: <tracker link>`.
 - `entity`: `kind: <kind folder>`, optional `status: active | retired`.
 - `term`: `kind: term | abbreviation | code | jargon`.
-- `standard`: `status: active | superseded`, `since: YYYY-MM-DD`, optional
-  `superseded_by: "[[standard …]]"`.
+- `standard`, `workflow`: `status: active | superseded`, `since: YYYY-MM-DD`,
+  optional `superseded_by: "[[standard …]]"` / `"[[workflow …]]"`.
 
 | Type | What it is | Template |
 |---|---|---|
 | plan / history / report | a task's current state, chronology, digest | `plan-`, `history-`, `report-template.md` |
 | standard | one rule, convention or final standard of the project that is in force | `standard-template.md` |
+| workflow | one recurring situation: where the work happens and the steps, in order | `workflow-template.md` |
 | decision record | a dated entry in a history note: what was decided, options, why | `decision-template.md` |
 | entity | one concrete thing: host, app, service, repo, person/role, account, document | `entity-template.md` |
 | term | one word, abbreviation or code the project uses, with its exact meaning here | `term-template.md` |
@@ -168,7 +170,8 @@ The value of the vault is in its links. Follow these rules on every write:
 4. **No orphans.** Every note except `index.md` links up to at least one hub:
    tasks to their topics and the entities they touch, entities and terms to their
    topics (`topics:` in frontmatter counts). Every topic is listed in `index.md`;
-   every term is listed in `glossary/glossary.md`.
+   every term is listed in `glossary/glossary.md`, every workflow in
+   `workflows/workflows.md`.
 5. **Typed relations, not just links.** In entity notes, the **Relations**
    section says how things connect — `runs on [[host main]]`, `depends on
    [[service postgres]]`, `owned by [[person platform team]]`, `replaced
@@ -207,18 +210,17 @@ The value of the vault is in its links. Follow these rules on every write:
   (UTF-8). Obsidian picks up changes on its own.
 - **Note names are unique across the vault.** Task notes carry the slug
   (`<slug> plan`, `<slug> history`), entities a kind prefix, topics the
-  `topic ` prefix, standards the `standard ` prefix, terms their own name (add ` (term)` if it collides with
+  `topic ` prefix, standards `standard `, workflows `workflow `, terms their own name (add ` (term)` if it collides with
   another note).
-- **Assets** go into a folder named exactly like the note they belong to (minus
-  `.md`), next to that note, embedded with `![[<folder>/<file>]]`. No shared
-  `diagrams/` or `attachments/` folder.
+- **Assets** go into a folder named like their note (minus `.md`), next to it,
+  embedded with `![[<folder>/<file>]]`; no shared `attachments/` folder.
 - **Secrets never go into the vault.** No private keys, passwords, tokens, API
   keys or `.env` values — not even partially, not in code blocks, not in command
   output pasted as evidence. Record what the secret is, where it is stored (path,
   store), its permissions, who/what uses it, and how to rotate it. Redact command
   output before saving it. This matters doubly when the vault is cloud-synced.
-- **People:** record roles, responsibilities and how to reach them only as far as
-  the user provides it for the project. No personal data beyond that.
+- **People:** roles, responsibilities and contacts only as far as the user
+  provides them for the project.
 - **Cloud-synced `docsRoot`** (OneDrive, Google Drive, Dropbox, iCloud): write to
   the local path only; follow "Cloud-synced folders" in
   `references/configuration.md`; never merge or delete conflict copies silently.
@@ -234,12 +236,13 @@ it before guessing:
   there; if the vault and the user disagree, ask and update the note.
 - **Before working on an entity** (changing a service, a host, a component): read
   its note and its Relations, so dependencies and earlier gotchas are known.
-- **Before a broad question** ("how is our networking set up"): read the topic
-  hub first, then follow its links.
+- **Before a broad question:** read the topic hub first, then follow its links.
 - **Rules and standards:** before doing work a standard covers (naming, a config
   convention, "always do X before Y"), read the active `standards/` notes linked
   from the topic and follow them; if the user asks for something that breaks one,
   point it out.
+- **Workflows:** before work a workflow may cover (where to make changes, how to
+  release, test or reply), find it in `workflows/workflows.md` and follow it.
 - Work from the **current** layer. Open history only when the question is about
   the past ("why", "when", "what did we try") — see below.
 - Cite the note you relied on (`per [[service billing-api]]`) when it matters.
@@ -249,7 +252,7 @@ it before guessing:
 The vault keeps two layers apart. Never mix them in one note.
 
 **Current context — what is true now.** Plans, entity, term and topic notes,
-task write-ups and `standards/`. These notes are rewritten to stay accurate: a
+task write-ups, `standards/` and `workflows/`. These notes are rewritten to stay accurate: a
 reader sees the state, the decisions in force and the final rules, with no
 chronology ("was X, became Y" does not belong here). Each current statement that
 came from a decision links to where it was decided (`decided:
@@ -343,9 +346,7 @@ When the user starts a new task or a larger piece of work:
    ticket, the code) and read the relevant topic, entity and term notes. Link them
    from the plan (`topics:` in frontmatter and the Links section); create missing
    ones per Mode 8.
-4. Add the task to the index.
-
-Do not create the report at this point.
+4. Add the task to the index. Do not create the report yet.
 
 ## Mode 2: Keeping the plan current (after every action)
 
@@ -366,8 +367,7 @@ blocked:
 5. Update the task index.
 6. If `reportUpdates` is `auto`, regenerate the report (Mode 5, step 2).
 
-Do this without being asked. An undocumented change is the failure this skill
-exists to prevent.
+Do this unasked: an undocumented change is the failure this skill prevents.
 
 ## Mode 3: Saving context
 
@@ -382,6 +382,9 @@ detail — or a decision is made during the work:
      now on…", "the standard for X is…") → `standards/standard <name>.md`; if it
      replaces an active standard, mark the old one `superseded` and link both;
      list it in the topic hub;
+   - how and where a recurring thing is done ("work on changes in X, not Y",
+     "the way we release is…") → `workflows/workflow <name>.md`, listed in
+     `workflows/workflows.md` (`references/workflows.md`);
    - a fact about a thing → its entity note; the meaning of a word → its term
      note; a theme across tasks → the topic hub's Current picture.
 2. **Then record how it came to be** in history, per `references/history.md` and
@@ -390,8 +393,7 @@ detail — or a decision is made during the work:
 3. A plain detail with no decision behind it (a fact, a gotcha) goes to the
    current layer only.
 
-Write so that a month later the picture can be restored without chat history:
-the current layer answers "what holds", history answers "why and when".
+A month later the current layer must answer "what holds" and history "why and when".
 
 ## Mode 4: Describe — explanations that get saved
 
@@ -410,9 +412,8 @@ service fails, how a process works:
    it as a standalone document: no references to the conversation. Link the
    entities and terms it mentions (rule 3).
 
-Extend an existing note on the same topic instead of creating a duplicate. With
-`auto`, mention where it was saved. If it is unclear where it belongs, answer in
-chat and ask.
+Extend an existing note on the topic rather than duplicate it. With `auto`, say
+where it was saved; if unclear where it belongs, answer in chat and ask.
 
 ## Mode 5: Status
 
@@ -437,7 +438,7 @@ postgres", "which keys exist"):
 
 1. Answer from the vault's current layer first: glossary and term notes for
    meanings, entity notes and their Relations for structure, `standards/` for
-   "what is our rule for…", topic hubs for overviews. Go to history only for
+   "what is our rule for…", `workflows/` for "how/where do we…", topic hubs for overviews. Go to history only for
    "why / when / what did we try".
 2. If the question is about a live system, verify it with read-only commands
    (`docker ps -a`, `systemctl list-units`, `Get-Service`, `brew list`, …).
@@ -447,17 +448,15 @@ postgres", "which keys exist"):
 
 ## Mode 7: Resume — returning to a task or topic
 
-When the user comes back ("back to tailscale-ssh", "where did I leave off", "back
-to the networking stuff"):
+When the user comes back ("back to tailscale-ssh", "where did I leave off"):
 
-1. Read the plan (or the topic hub, then the plans of its open tasks), then the
-   task's topic notes, linked entity and term notes and the standards that apply.
+1. Read the plan (or the topic hub, then its open tasks' plans), the task's topic
+   notes, linked entity and term notes, and the standards and workflows that apply.
    Read history (per `references/history.md`) only when the question reaches back
    in time or the plan leaves something unexplained.
 2. Give a "where you left off" summary: current state, what was done last (with
    dates), key decisions and why, open questions, next step.
-3. Read-only mode: modify nothing. If the plan looks stale or reality differs from
-   it, say so and offer to update.
+3. Read-only: modify nothing; if the plan looks stale, say so and offer to update.
 
 ## Mode 8: Growing the graph — entities, terms, topics
 
@@ -478,9 +477,8 @@ conversation or the work brings up something that meets rule 7:
   `topics:` to them; list it in `index.md`. Topics may nest (a topic lists
   sub-topics).
 
-With `auto`, mention new notes in one line at the end of the reply ("Added to the
-vault: [[term cold path]], [[service billing-api]]"). With `suggest`, list them as
-proposals instead. Never create graph notes for secrets' values, chit-chat or
+With `auto`, list new notes in one line at the end of the reply ("Added to the
+vault: [[cold path]], [[service billing-api]]"); with `suggest`, as proposals. Never create graph notes for secrets' values, chit-chat or
 one-off mentions.
 
 ## Index notes
@@ -496,4 +494,5 @@ one-off mentions.
   Read it first for general questions. Keep the "current stage" cell to one or
   two sentences — a pointer to the plan, not a summary of it.
 - `glossary/glossary.md` — one row per term: the term (wikilink), a one-line
-  meaning, its aliases. Written in the `describe` language.
+  meaning, its aliases. `workflows/workflows.md` — one row per workflow: the
+  workflow (wikilink), when it applies, scope. Both in the `describe` language.

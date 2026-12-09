@@ -2,6 +2,22 @@
 
 All notable changes to this skill. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] — 2026-12-09
+
+### Added
+- Workflows: `workflows/workflow <name>.md` notes describe how and where a recurring piece of work is
+  done (when it applies, where, steps, done-when checks, mistakes to avoid, exceptions), with
+  `workflows/workflows.md` as their index, like the glossary. New `references/workflows.md` and
+  `assets/workflow-template.md`.
+- The agent reads the matching workflow before work it covers and follows it; an explicit request in
+  the conversation overrides it. "How do we…" questions are answered from workflows.
+
+### Changed
+- Mode 3 saves "this is how/where we do X" as a workflow; Mode 6 and Mode 7 read workflows.
+- Vault check reports workflows missing from `workflows.md`, superseded workflows without
+  `superseded_by:`, and recurring procedures buried in task notes or standards.
+- `index.md` template links the workflows index; setup creates `workflows/` with the first workflow.
+
 ## [1.1.0] — 2026-11-23
 
 ### Added
